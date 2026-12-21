@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIAS — שש חלופות לעץ התיקים (דמו)</title>
+<style>
+:root{--bg:#F1F2EF;--surface:#fff;--surface-2:#E9EBE6;--line:#D6DAD3;--ink:#1B1F1C;--ink-2:#535A54;--accent:#0F4C3A;--on-accent:#fff;--soft:#DCEAE3;--folder:#2F7D62;--info:#0062CC;--sel:#D3E6DC;--warn:#9A5B00}
+html[data-scheme=dark]{--bg:#0E1210;--surface:#171C19;--surface-2:#202723;--line:#2E3631;--ink:#E8ECE9;--ink-2:#A9B2AC;--accent:#7FC8A9;--on-accent:#0B1F17;--soft:#1D3A2E;--folder:#7FC8A9;--info:#7DB7FF;--sel:#244436;--warn:#E0B060}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;text-align:right}
+button,input{font:inherit;color:inherit}
+.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fo{color:var(--folder)}
+header.page{max-width:1400px;margin:0 auto;padding:22px 24px 8px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+header.page h1{font-size:22px;margin:0}
+header.page p{margin:2px 0 0;color:var(--ink-2);max-width:760px}
+.sp{flex:1}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--surface-2)}
+.seg button{border:0;background:none;min-height:30px;padding:0 12px;border-radius:7px;cursor:pointer;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--surface);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+/* option picker */
+.opts{max-width:1400px;margin:0 auto;padding:6px 24px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.opt{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 11px;text-align:start;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.opt b{font-size:13.5px}.opt span{font-size:12px;color:var(--ink-2)}
+.opt .lt{font-size:11px;font-weight:700;color:var(--accent)}
+.opt[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--soft)}
+@media (max-width:1100px){.opts{grid-template-columns:repeat(3,1fr)}}
+/* stage */
+.stage{max-width:1400px;margin:0 auto;padding:10px 24px 24px;container-type:inline-size}
+.stage.narrow{max-width:420px}
+.win{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08);height:660px;display:grid;grid-template-rows:auto 1fr}
+.narrow .win{border-radius:30px;border:10px solid #1B1F1C;height:760px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);min-height:46px}
+.bar h2{font-size:15px;margin:0}
+.cnt{color:var(--ink-2);font-size:12.5px;font-weight:400}
+.body{min-height:0;overflow:auto}
+.why{max-width:1400px;margin:0 auto;padding:0 24px 6px;color:var(--ink-2);font-size:13px}
+.why b{color:var(--ink)}
+/* shared bits */
+.dot{width:7px;height:7px;border-radius:50%;background:var(--info);flex:none;display:inline-block}
+.tag{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--ink-2);white-space:nowrap}
+.curtag{font-size:10.5px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 6px;white-space:nowrap}
+.no{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:12.5px}
+.d{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:12px;white-space:nowrap}
+.ct{font-size:11px;border-radius:5px;padding:1px 6px;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.unr .sj{font-weight:700}
+.closed .sj{color:var(--ink-2)}
+.cur{background:var(--soft)!important;box-shadow:inset -3px 0 0 var(--accent)}
+.tw{display:inline-grid;place-items:center;width:16px;height:16px;flex:none}
+.tw svg{width:11px;height:11px;fill:currentColor;transition:transform .12s}
+[aria-expanded=true] .tw svg{transform:rotate(-90deg)}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;min-height:28px;padding:0 11px;cursor:pointer;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chip[aria-pressed=true],.chip[aria-expanded=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.chip .cnt{color:inherit;opacity:.75}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.casebtn{border:0;background:none;width:100%;text-align:start;cursor:pointer}
+.empty{padding:24px;color:var(--ink-2);text-align:center}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* A — grouped table */
+table.gt{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+.gt thead th{position:sticky;top:0;z-index:3;background:var(--surface);text-align:start;font-size:11.5px;color:var(--ink-2);font-weight:600;padding:7px 10px;border-bottom:1px solid var(--line);height:32px}
+.gt td{padding:0 10px;height:36px;border-bottom:1px solid var(--line);white-space:nowrap}
+.gt tr.cr{cursor:pointer}.gt tr.cr:hover td{background:var(--surface-2)}
+.gt tr.cr.cur td{background:var(--soft)}.gt tr.cr.cur td:first-child{box-shadow:inset -3px 0 0 var(--accent)}
+.gt .gh th{text-align:start;padding:0;border-bottom:1px solid var(--line)}
+.gt .gh button{border:0;width:100%;display:flex;align-items:center;gap:7px;cursor:pointer;text-align:start;padding:0 10px}
+.gt .g0 th{position:sticky;top:32px;z-index:2}
+.gt .g0 button{background:var(--surface-2);min-height:36px;font-weight:750;font-size:14.5px}
+.gt .g1 button{background:var(--surface);min-height:30px;font-weight:650;padding-inline-start:30px;color:var(--ink)}
+.gt .sjc{display:flex;align-items:center;gap:7px}
+.gt.lv1 tbody td:first-child{padding-inline-start:30px}
+.gt.lv2 tbody td:first-child{padding-inline-start:50px}
+.gt.lv0 tbody td:first-child{padding-inline-start:12px}
+@container (max-width:600px){.gt .hn{display:none}.gt td,.gt th{font-size:13px}}
+
+/* B — sidebar + content */
+.split{display:grid;grid-template-columns:270px 1fr;height:100%}
+.side{border-inline-end:1px solid var(--line);overflow:auto;background:var(--surface-2);padding:8px}
+.sb{display:flex;align-items:center;gap:7px;width:100%;border:0;background:none;border-radius:7px;min-height:32px;padding:0 9px;cursor:pointer;text-align:start}
+.sb:hover{background:var(--line)}
+.sb[aria-current=true]{background:var(--accent);color:var(--on-accent)}
+.sb[aria-current=true] .fo,.sb[aria-current=true] .cnt{color:var(--on-accent)}
+.sb .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb.cl{font-weight:700;margin-top:4px}
+.sb.cp{padding-inline-start:30px;font-size:13px}
+.main{overflow:auto;padding:16px 22px}
+.main h3{margin:0;font-size:19px}
+.main .sub{color:var(--ink-2);font-size:12.5px;margin:2px 0 14px}
+.main h4{margin:16px 0 6px;font-size:12px;color:var(--ink-2);font-weight:650;display:flex;align-items:center;gap:6px}
+.main h5{margin:18px 0 4px;font-size:15px}
+.crow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px;background:var(--surface)}
+.crow:hover{background:var(--surface-2)}
+.crow .sjw{display:flex;align-items:center;gap:7px;min-width:0}
+@container (max-width:600px){.split{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{display:flex;gap:6px;overflow-x:auto;padding:8px;border-inline-end:0;border-bottom:1px solid var(--line)}.sb{width:auto;white-space:nowrap;flex:none;margin:0}.sb.cp{padding-inline-start:9px}.main{padding:12px}}
+
+/* C — client cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;padding:16px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.card>header{display:flex;align-items:center;gap:8px;padding:11px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.card>header b{font-size:16px;flex:1}
+.card .cpn{font-size:12px;font-weight:700;color:var(--accent);padding:10px 14px 3px}
+.card .casebtn{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 14px;border-top:1px solid transparent}
+.card .casebtn:hover{background:var(--surface-2)}
+.card .l1{display:flex;align-items:center;gap:6px;min-width:0}
+.card .l2{grid-column:1/-1;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink-2)}
+.card .last{padding:8px 14px 10px;font-size:11.5px;color:var(--ink-2);border-top:1px solid var(--line);margin-top:6px}
+
+/* D — tiles drill-down */
+.path{display:flex;align-items:center;gap:2px;flex-wrap:wrap;min-height:40px;padding:4px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.path button{border:0;background:none;min-height:28px;padding:0 7px;border-radius:6px;cursor:pointer;color:var(--ink-2)}
+.path button:hover{background:var(--surface-2);color:var(--ink)}
+.path .up{width:30px;padding:0;display:inline-grid;place-items:center;background:var(--surface-2);color:var(--ink);margin-inline-end:6px}
+.path .up:disabled{opacity:.35;cursor:default}
+.path .up svg{width:12px;height:12px;fill:currentColor;transform:rotate(90deg)}
+.path .here{font-weight:700;padding:0 7px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;padding:16px}
+.tile{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px;cursor:pointer;text-align:start;display:flex;flex-direction:column;gap:6px;min-height:128px}
+.tile:hover{background:var(--surface-2);border-color:var(--ink-2)}
+.tile .big{width:38px;height:38px;stroke-width:1.4}
+.tile b{font-size:14.5px;line-height:1.25}
+.tile .m{font-size:12px;color:var(--ink-2);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.tile.case{border-style:dashed}
+
+/* E — search + facets */
+.sbox{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--surface);min-height:36px}
+.sbox input{border:0;outline:0;background:none;flex:1;min-width:0;font-size:14px}
+.sbox kbd{font:11px/1 inherit;border:1px solid var(--line);border-radius:4px;padding:2px 5px;color:var(--ink-2)}
+.facets{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.facets .fl{font-size:11.5px;color:var(--ink-2);font-weight:650;align-self:center;margin-inline-start:6px}
+.res{padding:6px 10px}
+.rr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 10px;border-radius:8px;border-bottom:1px solid var(--line)}
+.rr:hover{background:var(--surface-2)}
+.rr .l1{display:flex;align-items:center;gap:7px;min-width:0}
+.rr .crumb{grid-column:1/-1;font-size:12px;color:var(--ink-2)}
+.rr .crumb i{font-style:normal;opacity:.6;padding:0 4px}
+mark{background:#FFE27A;color:#1B1F1C;border-radius:2px}
+
+/* F — recent + compact outline */
+.rec{padding:14px 16px 6px}
+.rec h4,.ol h4{margin:0 0 8px;font-size:12px;color:var(--ink-2);font-weight:650}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.rc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:start}
+.rc:hover{background:var(--surface-2)}
+.rc .l1{display:flex;align-items:center;gap:6px}
+.rc .crumb{font-size:12px;color:var(--ink-2)}
+.ol{padding:12px 16px 16px}
+.olr{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface);overflow:hidden}
+.olh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px}
+.olh>button.nm{border:0;background:none;font-weight:750;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:0}
+.olh .chips{display:flex;gap:6px;flex-wrap:wrap}
+.olb{border-top:1px solid var(--line);padding:4px 0}
+.olb .cph{font-size:12px;font-weight:700;color:var(--accent);padding:8px 14px 2px}
+.olb .casebtn{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px}
+.olb .casebtn:hover{background:var(--surface-2)}
+.olb .casebtn .sj{flex:none}
+
+/* comparison */
+.cmp{max-width:1400px;margin:8px auto 40px;padding:0 24px}
+.cmp h3{font-size:16px;margin:0 0 8px}
+.cmp table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+.cmp th,.cmp td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.cmp thead th{background:var(--surface-2);font-size:12px}
+.cmp td:first-child{font-weight:700;white-space:nowrap}
+.cmp tr.on td{background:var(--soft)}
+.stars{letter-spacing:1px;color:var(--accent);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.tw svg{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="fold" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+ <symbol id="doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+ <symbol id="tri" viewBox="0 0 12 12"><path d="M8.5 2.5v7L3.5 6z"/></symbol>
+ <symbol id="srch" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+ <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+</svg>
+
+<header class="page">
+ <div><h1>עץ התיקים — שש חלופות</h1><p>אותם נתונים (בדויים), שש דרכים להציג לקוח › נגד › ערכאה › תיק. לחיצה על תיק הופכת אותו ל„נוכחי" בכל החלופות. מתג הרוחב מראה איך כל חלופה מתנהגת בטלפון.</p></div>
+ <span class="sp"></span>
+ <div class="seg" role="group" aria-label="רוחב"><button type="button" data-w="wide" aria-pressed="true">מחשב</button><button type="button" data-w="narrow" aria-pressed="false">טלפון</button></div>
+ <div class="seg" role="group" aria-label="ערכת צבעים"><button type="button" data-th="light" aria-pressed="true">בהיר</button><button type="button" data-th="dark" aria-pressed="false">כהה</button></div>
+</header>
+
+<nav class="opts" aria-label="חלופות" data-opts></nav>
+<p class="why" data-why></p>
+<div class="stage" data-stage><div class="win"><div class="bar" data-bar></div><div class="body" data-body></div></div></div>
+
+<section class="cmp">
+ <h3>השוואה</h3>
+ <table>
+  <thead><tr><th>חלופה</th><th>מתאימה במיוחד ל…</th><th>חוזקה</th><th>חולשה</th><th>טלפון</th><th>צפיפות</th></tr></thead>
+  <tbody data-cmp></tbody>
+ </table>
+</section>
+
+<script>
+(function(){
+const q=(s,r)=>(r||document).querySelector(s),qa=(s,r)=>[...(r||document).querySelectorAll(s)];
+const C=(sj,no,last,o={})=>({sj,no,last,closed:!!o.closed,unr:!!o.unr,nw:!!o.nw});
+const DATA=[
+ {n:'יעל ישראלי',k:[{n:'דוד ישראלי',k:[{n:'בית הדין הרבני',k:[C('גירושין','98765/4','14.12',{unr:1})]},{n:'בית המשפט לענייני משפחה',k:[C('איזון משאבים','45612-02-24','03.07',{closed:1})]}]},
+  {n:'רונית אלמונית',k:[{n:'בית המשפט לענייני משפחה',k:[C('מזונות','12345-06-25','17.12',{unr:1,nw:1})]}]}]},
+ {n:'משה כהן',k:[{n:'אבי לוי',k:[{n:'בית משפט השלום',k:[C('תביעה כספית','23456-03-26','15.12')]},{n:'הוצאה לפועל',k:[C('ביצוע','512-34567-01-26','10.12')]}]}]},
+ {n:'אורי בן דוד',k:[{n:'חברת הבנייה בע״מ',k:[{n:'בית משפט השלום',k:[C('ליקויי בנייה','11223-04-26','12.12')]},{n:'בית המשפט המחוזי',k:[C('ערעור','33445-08-26','18.12',{unr:1,nw:1})]}]}]},
+ {n:'דנה מזרחי',k:[{n:'הראל ביטוח',k:[{n:'בית משפט השלום',k:[C('נזיקין','45678-11-25','08.12')]}]},{n:'עמית שטרן',k:[{n:'הוצאה לפועל',k:[C('מזונות','512-77889-05-24','11.11',{closed:1})]}]}]},
+ {n:'רחל פלונית',k:[{n:'יוסי פלוני',k:[{n:'בית המשפט לענייני משפחה',k:[C('משמורת','34567-09-25','15.12')]}]}]}
+];
+const CASES=[];DATA.forEach((cl,a)=>cl.k.forEach((cp,b)=>cp.k.forEach((ct,c)=>ct.k.forEach((cs,d)=>CASES.push(Object.assign({cl:cl.n,cp:cp.n,ct:ct.n,p:`/${a}/${b}/${c}/${d}`},cs))))));
+const key=d=>d.split('.').reverse().join('');
+const byDate=(a,b)=>key(b.last).localeCompare(key(a.last));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I=(id,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const TRI='<span class="tw"><svg aria-hidden="true"><use href="#tri"/></svg></span>';
+const arr=p=>p?p.split('/').slice(1).map(Number):[],str=a=>a.map(i=>'/'+i).join('');
+const node=a=>{let n={k:DATA};a.forEach(i=>n=n.k[i]);return n};
+const casesUnder=p=>CASES.filter(c=>!p||c.p===p||c.p.startsWith(p+'/'));
+const lastOf=list=>list.slice().sort(byDate)[0]?.last||'';
+const label=(n,depth)=>n.k?(depth===1?'נגד ':'')+n.n:n.sj;
+const bits=c=>(c.nw?'<span class="dot" role="img" aria-label="חדש" title="חדש"></span>':'')+(c.closed?'<span class="tag">סגור</span>':'')+(c.p===S.cur?'<span class="curtag">כאן אתה</span>':'');
+const cls=c=>(c.unr?' unr':'')+(c.closed?' closed':'')+(c.p===S.cur?' cur':'');
+
+let S={opt:'A',w:'wide',cur:'/0/1/0/0',A:{g:'clcp',hide:false,shut:{}},B:{sel:'/0'},D:{enter:''},E:{q:'',st:'all',ct:''},F:{open:{'/0/0':true}}};
+try{const sv=JSON.parse(sessionStorage.getItem('lias.opts')||'null');if(sv&&sv.A&&sv.F)S=sv}catch(e){}
+const save=()=>{try{sessionStorage.setItem('lias.opts',JSON.stringify(S))}catch(e){}};
+
+const OPTS={
+ A:{t:'טבלה מקובצת',d:'שורה לכל תיק, כותרות קבוצה נדבקות',why:'<b>טבלה מקובצת.</b> כל תיק הוא שורה אחת; הלקוח והצד שכנגד הם כותרות קבוצה שנדבקות למעלה בזמן גלילה. אפשר לקבץ לפי לקוח, לקוח ונגד, ערכאה, או בלי קיבוץ. עמודה שכבר מופיעה ככותרת נעלמת מהשורה.',
+  cmp:['משרד עם הרבה תיקים, עבודה שוטפת ומיון','הכי צפופה; מיון וקיבוץ גמישים; העין סורקת עמודות','מרגישה כמו גיליון, פחות כמו תיקיות','עמודות משניות נעלמות, נשארים נושא ותאריך','★★★★★']},
+ B:{t:'סרגל צד + תוכן',d:'לקוחות בצד, התיקים במרכז',why:'<b>סרגל צד ותוכן.</b> כמו תוכנת דואר: בצד רשימת לקוחות, ומתחת לכל לקוח הצדדים שכנגד. בוחרים בצד, ובמרכז מופיעים התיקים מקובצים לפי ערכאה. הסרגל לא זז, כך שתמיד רואים את כל הלקוחות.',
+  cmp:['עבודה ממושכת על לקוח אחד בכל פעם','ההקשר (מי הלקוח) תמיד גלוי; מסך התוכן נקי','רואים תיקים של לקוח אחד בלבד בכל רגע','הסרגל הופך לשורת לשוניות נגללת למעלה','★★★☆☆']},
+ C:{t:'כרטיסי לקוח',d:'כרטיס לכל לקוח, הכול גלוי',why:'<b>כרטיסי לקוח.</b> כל לקוח הוא כרטיס עצמאי, ובתוכו קבוצה לכל צד שכנגד. הערכאה מופיעה כתווית קטנה בשורת התיק במקום כרמה נפרדת, כך שהעומק יורד משלוש רמות לשתיים. אין מה לפתוח ולסגור.',
+  cmp:['מבט־על בבוקר: מה קורה אצל כל לקוח','אפס לחיצות כדי לראות הכול; קל לזהות לקוח','לקוח עם עשרות תיקים יוצר כרטיס ארוך מאוד','כרטיס אחד ברוחב מלא, אחד מתחת לשני','★★★☆☆']},
+ D:{t:'אריחי תיקיות',d:'נכנסים רמה אחרי רמה',why:'<b>אריחי תיקיות.</b> כמו תצוגת סמלים בחלון קבצים: רואים רמה אחת בכל פעם, ולחיצה על אריח נכנסת אליו. שורת המיקום למעלה מחזירה אחורה. כל אריח מראה כמה תיקים יש בפנים ומתי היה מסמך אחרון.',
+  cmp:['משתמשים שחושבים בתיקיות; מסך מגע','הכי פשוטה להבנה; מטרות לחיצה גדולות','הרבה לחיצות כדי להגיע לתיק; אין מבט רוחבי','טבעית מאוד: שני אריחים בשורה','★★☆☆☆']},
+ E:{t:'חיפוש ומסננים',d:'מקלידים במקום לנווט',why:'<b>חיפוש ומסננים.</b> אין עץ בכלל: רשימה שטוחה של תיקים, תיבת חיפוש (מקש / מתמקד בה) ותגיות סינון לפי מצב וערכאה. ההיררכיה מופיעה כנתיב קטן מתחת לכל תיק, והמילים שנמצאו מודגשות.',
+  cmp:['מי שיודע מה הוא מחפש: שם, מספר תיק','הכי מהירה לתיק ידוע; מספר תיק עובד ישר','לא מראה את המבנה; קשה לגלות מה יש','מצוינת: תיבה אחת ותגיות נגללות','★★★★☆']},
+ F:{t:'אחרונים + קו מתאר',d:'מה חם למעלה, הכול בשורה לכל לקוח',why:'<b>אחרונים וקו מתאר.</b> למעלה פס של התיקים הפעילים ביותר (לפי מסמך אחרון). מתחת, כל לקוח הוא שורה אחת, והצדדים שכנגד הם תגיות לחיצות באותה שורה. לחיצה על תגית פותחת רק את התיקים מול אותו צד.',
+  cmp:['יום עבודה שמתחיל ממה שזז לאחרונה','משלבת „מה דחוף" עם מבנה מלא; קומפקטית מאוד','שני אזורים במסך; תיק יכול להופיע פעמיים','הפס הופך לכרטיסים אחד מתחת לשני','★★★★☆']}
+};
+q('[data-opts]').innerHTML=Object.keys(OPTS).map((k,i)=>`<button type="button" class="opt" data-opt="${k}" aria-pressed="false"><span class="lt">חלופה ${i+1}</span><b>${OPTS[k].t}</b><span>${OPTS[k].d}</span></button>`).join('');
+q('[data-cmp]').innerHTML=Object.keys(OPTS).map(k=>{const c=OPTS[k].cmp;return `<tr data-row="${k}"><td>${OPTS[k].t}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td class="stars" aria-label="${(c[4].match(/★/g)||[]).length} מתוך 5">${c[4]}</td></tr>`}).join('');
+
+/* A — grouped table */
+const COLS=[['sj','תיק'],['cl','לקוח'],['cp','נגד'],['ct','ערכאה'],['last','מסמך אחרון']];
+const GROUPS={cl:['cl'],clcp:['cl','cp'],ct:['ct'],none:[]};
+function A(){const st=S.A,keys=GROUPS[st.g],cols=COLS.filter(c=>!keys.includes(c[0])),list=CASES.filter(c=>!st.hide||!c.closed);
+ const bar=`<h2>תיקים</h2><span class="cnt">${list.length} תיקים</span><span class="sp"></span>
+  <label class="chk"><input type="checkbox" data-ahide ${st.hide?'checked':''}>הסתר סגורים</label>
+  <div class="seg" role="group" aria-label="קיבוץ">${[['clcp','לקוח › נגד'],['cl','לקוח'],['ct','ערכאה'],['none','ללא']].map(g=>`<button type="button" data-ag="${g[0]}" aria-pressed="${st.g===g[0]}">${g[1]}</button>`).join('')}</div>`;
+ const row=c=>`<tr class="cr${cls(c)}" data-case="${c.p}" tabindex="0">${cols.map(([k],i)=>k==='sj'?`<td><span class="sjc">${I('doc','fo')}<span class="sj">${c.sj}</span><span class="no">${c.no}</span>${bits(c)}</span></td>`:`<td class="${k==='last'?'d':'hn'}">${k==='cp'?'נגד ':''}${c[k]}</td>`).join('')}</tr>`;
+ const grp=(l,ks,depth,pre)=>{if(!ks.length)return l.slice().sort(byDate).map(row).join('');const k=ks[0],vals=[...new Set(l.map(c=>c[k]))];
+  return vals.map(v=>{const sub=l.filter(c=>c[k]===v),id=pre+'|'+v,shut=!!st.shut[id];
+   return `<tr class="gh g${depth}"><th colspan="${cols.length}"><button type="button" data-ashut="${esc(id)}" aria-expanded="${!shut}">${TRI}${depth===0&&k==='cl'?I('user','fo'):I('fold','fo')}${k==='cp'?'נגד ':''}${v}<span class="cnt">${sub.length} · ${lastOf(sub)}</span></button></th></tr>`+(shut?'':grp(sub,ks.slice(1),depth+1,id))}).join('')};
+ return [bar,`<table class="gt lv${keys.length}"><thead><tr>${cols.map(([k,t])=>`<th class="${k==='sj'||k==='last'?'':'hn'}">${t}</th>`).join('')}</tr></thead><tbody>${grp(list,keys,0,st.g)}</tbody></table>`]}
+
+/* B — sidebar + content */
+function B(){const sel=S.B.sel,a=arr(sel),cl=DATA[a[0]],cp=a.length>1?cl.k[a[1]]:null;
+ const side=DATA.map((c,i)=>{const p='/'+i,n=casesUnder(p);return `<button type="button" class="sb cl" data-bsel="${p}" aria-current="${sel===p}">${I('user','fo')}<span class="t">${c.n}</span>${n.some(x=>x.unr)?'<span class="dot"></span>':''}<span class="cnt">${n.length}</span></button>`+
+  c.k.map((x,j)=>{const pp=p+'/'+j;return `<button type="button" class="sb cp" data-bsel="${pp}" aria-current="${sel===pp}">${I('fold','fo')}<span class="t">נגד ${x.n}</span><span class="cnt">${casesUnder(pp).length}</span></button>`}).join('')}).join('');
+ const crow=c=>`<button type="button" class="casebtn crow${cls(c)}" data-case="${c.p}">${I('doc','fo')}<span class="sjw"><span class="sj">${c.sj}</span><span class="no">${c.no}</span>${bits(c)}</span><span class="d">${c.last}</span></button>`;
+ const byCourt=list=>[...new Set(list.map(c=>c.ct))].map(ct=>`<h4>${I('fold','fo')}${ct}</h4>`+list.filter(c=>c.ct===ct).map(crow).join('')).join('');
+ let main;const all=casesUnder(sel);
+ if(cp)main=`<h3>נגד ${cp.n}</h3><p class="sub">${cl.n} · ${all.length} תיקים · מסמך אחרון ${lastOf(all)}</p>`+byCourt(all);
+ else main=`<h3>${cl.n}</h3><p class="sub">${cl.k.length} צדדים שכנגד · ${all.length} תיקים · מסמך אחרון ${lastOf(all)}</p>`+cl.k.map((x,j)=>`<h5>נגד ${x.n}</h5>`+byCourt(casesUnder(sel+'/'+j))).join('');
+ return [`<h2>תיקים</h2><span class="cnt">${CASES.length} תיקים · ${DATA.length} לקוחות</span>`,`<div class="split"><nav class="side" aria-label="לקוחות">${side}</nav><div class="main">${main}</div></div>`]}
+
+/* C — client cards */
+function C2(){return [`<h2>תיקים</h2><span class="cnt">${DATA.length} לקוחות</span>`,`<div class="cards">${DATA.map((c,i)=>{const all=casesUnder('/'+i);
+ return `<article class="card"><header>${I('user','fo')}<b>${c.n}</b>${all.some(x=>x.unr)?'<span class="dot"></span>':''}<span class="cnt">${all.length} תיקים</span></header>`+
+  c.k.map((x,j)=>`<div class="cpn">נגד ${x.n}</div>`+casesUnder(`/${i}/${j}`).map(k=>`<button type="button" class="casebtn${cls(k)}" data-case="${k.p}"><span class="l1">${I('doc','fo')}<span class="sj">${k.sj}</span>${bits(k)}</span><span class="d">${k.last}</span><span class="l2"><span class="ct">${k.ct}</span><span class="no">${k.no}</span></span></button>`).join('')).join('')+
+  `<div class="last">מסמך אחרון ${lastOf(all)}</div></article>`}).join('')}</div>`]}
+
+/* D — tiles */
+function D(){const a=arr(S.D.enter),n=node(a),depth=a.length;
+ let path=`<button type="button" class="up" data-dup ${depth?'':'disabled'} aria-label="רמה למעלה"><svg aria-hidden="true"><use href="#tri"/></svg></button>`;
+ path+=depth?'<button type="button" data-dgo="">כל הלקוחות</button>':'<span class="here" aria-current="location">כל הלקוחות</span>';
+ a.forEach((_,i)=>{const p=str(a.slice(0,i+1)),nm=label(node(a.slice(0,i+1)),i);path+='<span aria-hidden="true">›</span>'+(i===depth-1?`<span class="here" aria-current="location">${nm}</span>`:`<button type="button" data-dgo="${p}">${nm}</button>`)});
+ const tiles=n.k.map((x,i)=>{const p=str(a.concat(i));if(x.k){const all=casesUnder(p);return `<button type="button" class="tile" data-dgo="${p}">${I('fold','fo big')}<b>${label(x,depth)}</b><span class="m">${all.length} ${all.length===1?'תיק':'תיקים'} · ${lastOf(all)}${all.some(c=>c.unr)?'<span class="dot"></span>':''}${all.some(c=>c.p===S.cur)?'<span class="curtag">כאן</span>':''}</span></button>`}
+  const c=CASES.find(c=>c.p===p);return `<button type="button" class="tile case${cls(c)}" data-case="${p}">${I('doc','fo big')}<b class="sj">${c.sj}</b><span class="m"><span class="no">${c.no}</span> · ${c.last}${bits(c)}</span></button>`}).join('');
+ return [`<h2>תיקים</h2><span class="cnt">${['לקוחות','צדדים שכנגד','ערכאות','תיקים'][depth]}</span>`,`<nav class="path" aria-label="מיקום">${path}</nav><div class="tiles">${tiles}</div>`]}
+
+/* E — search */
+function E(){const st=S.E;
+ const bar=`<label class="sbox">${I('srch')}<input type="search" data-eq value="${esc(st.q)}" placeholder="שם לקוח, צד, נושא או מספר תיק" aria-label="חיפוש תיקים"><kbd>/</kbd></label>`;
+ return [bar,`<div class="facets" data-efacets></div><div class="res" data-eres></div>`]}
+function Eresults(){const st=S.E,t=st.q.trim().toLowerCase(),courts=[...new Set(CASES.map(c=>c.ct))];
+ const stOk=c=>st.st==='all'||(st.st==='open'&&!c.closed)||(st.st==='closed'&&c.closed)||(st.st==='new'&&c.nw)||(st.st==='unr'&&c.unr);
+ const txtOk=c=>!t||[c.cl,c.cp,c.ct,c.sj,c.no].some(v=>v.toLowerCase().includes(t));
+ const base=CASES.filter(txtOk),list=base.filter(c=>stOk(c)&&(!st.ct||c.ct===st.ct)).sort(byDate);
+ const hl=s=>{if(!t)return esc(s);const i=s.toLowerCase().indexOf(t);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+t.length))+'</mark>'+esc(s.slice(i+t.length))};
+ const sts=[['all','הכול'],['open','פתוחים'],['new','חדשים'],['unr','לא נקראו'],['closed','סגורים']];
+ q('[data-efacets]').innerHTML='<span class="fl">מצב</span>'+sts.map(([k,l])=>`<button type="button" class="chip" data-est="${k}" aria-pressed="${st.st===k}">${l}<span class="cnt">${base.filter(c=>k==='all'||(k==='open'&&!c.closed)||(k==='closed'&&c.closed)||(k==='new'&&c.nw)||(k==='unr'&&c.unr)).length}</span></button>`).join('')+
+  '<span class="fl">ערכאה</span>'+courts.map(ct=>`<button type="button" class="chip" data-ect="${esc(ct)}" aria-pressed="${st.ct===ct}">${ct}<span class="cnt">${base.filter(c=>c.ct===ct&&stOk(c)).length}</span></button>`).join('');
+ q('[data-eres]').innerHTML=list.length?list.map(c=>`<button type="button" class="casebtn rr${cls(c)}" data-case="${c.p}"><span class="l1">${I('doc','fo')}<span class="sj">${hl(c.sj)}</span><span class="no">${hl(c.no)}</span>${bits(c)}</span><span class="d">${c.last}</span><span class="crumb">${hl(c.cl)}<i>›</i>נגד ${hl(c.cp)}<i>›</i>${hl(c.ct)}</span></button>`).join(''):'<p class="empty">אין תיקים שמתאימים. נסה מילה אחרת או נקה את המסננים.</p>';
+ save()}
+
+/* F — recent + compact outline */
+function F(){const rec=CASES.filter(c=>!c.closed).sort(byDate).slice(0,4);
+ const strip=rec.map(c=>`<button type="button" class="rc${cls(c)}" data-case="${c.p}"><span class="l1">${I('doc','fo')}<b class="sj">${c.sj}</b>${bits(c)}<span class="sp"></span><span class="d">${c.last}</span></span><span class="crumb">${c.cl} › נגד ${c.cp}</span><span class="crumb"><span class="ct">${c.ct}</span></span></button>`).join('');
+ const ol=DATA.map((cl,i)=>{const p='/'+i,all=casesUnder(p),open=cl.k.map((_,j)=>!!S.F.open[p+'/'+j]);
+  return `<div class="olr"><div class="olh"><button type="button" class="nm" data-fcl="${p}" aria-expanded="${open.every(Boolean)}">${TRI}${I('user','fo')}${cl.n}</button><span class="cnt">${all.length} · ${lastOf(all)}</span><span class="chips">${cl.k.map((x,j)=>`<button type="button" class="chip" data-fcp="${p}/${j}" aria-expanded="${open[j]}">נגד ${x.n}<span class="cnt">${casesUnder(p+'/'+j).length}</span></button>`).join('')}</span></div>`+
+   (open.some(Boolean)?`<div class="olb">${cl.k.map((x,j)=>open[j]?`<div class="cph">נגד ${x.n}</div>`+casesUnder(`${p}/${j}`).map(c=>`<button type="button" class="casebtn${cls(c)}" data-case="${c.p}">${I('doc','fo')}<span class="sj">${c.sj}</span><span class="no">${c.no}</span><span class="ct">${c.ct}</span>${bits(c)}<span class="sp"></span><span class="d">${c.last}</span></button>`).join(''):'').join('')}</div>`:'')+'</div>'}).join('');
+ return [`<h2>תיקים</h2><span class="cnt">${CASES.length} תיקים</span>`,`<section class="rec">${'<h4>פעילות אחרונה</h4>'}<div class="strip">${strip}</div></section><section class="ol"><h4>כל הלקוחות</h4>${ol}</section>`]}
+
+const R={A,B,C:C2,D,E,F};
+function render(keepFocus){const [bar,body]=R[S.opt]();q('[data-bar]').innerHTML=bar;q('[data-body]').innerHTML=body;if(S.opt==='E')Eresults();
+ qa('[data-opt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.opt===S.opt));qa('[data-row]').forEach(r=>r.classList.toggle('on',r.dataset.row===S.opt));
+ qa('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===S.w));q('[data-stage]').classList.toggle('narrow',S.w==='narrow');
+ q('[data-why]').innerHTML=OPTS[S.opt].why;save();
+ if(keepFocus){const el=q(keepFocus);el&&el.focus()}}
+
+document.addEventListener('click',e=>{const t=e.target;let b;
+ if(b=t.closest('[data-th]')){document.documentElement.dataset.scheme=b.dataset.th;qa('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b=t.closest('[data-w]')){S.w=b.dataset.w;render();return}
+ if(b=t.closest('[data-opt]')){S.opt=b.dataset.opt;render(`[data-opt="${S.opt}"]`);return}
+ if(b=t.closest('[data-case]')){S.cur=b.dataset.case;render(`[data-case="${S.cur}"]`);return}
+ if(b=t.closest('[data-ag]')){S.A.g=b.dataset.ag;S.A.shut={};render(`[data-ag="${S.A.g}"]`);return}
+ if(b=t.closest('[data-ashut]')){const id=b.dataset.ashut;S.A.shut[id]=!S.A.shut[id];render(`[data-ashut="${CSS.escape(id)}"]`);return}
+ if(b=t.closest('[data-bsel]')){S.B.sel=b.dataset.bsel;render(`[data-bsel="${S.B.sel}"]`);return}
+ if(b=t.closest('[data-dup]')){S.D.enter=str(arr(S.D.enter).slice(0,-1));render('[data-body] .tile');return}
+ if(b=t.closest('[data-dgo]')){S.D.enter=b.dataset.dgo;render('[data-body] .tile');return}
+ if(b=t.closest('[data-est]')){S.E.st=b.dataset.est;Eresults();q(`[data-est="${S.E.st}"]`).focus();return}
+ if(b=t.closest('[data-ect]')){const v=b.dataset.ect;S.E.ct=S.E.ct===v?'':v;Eresults();q(`[data-ect="${CSS.escape(v)}"]`).focus();return}
+ if(b=t.closest('[data-fcp]')){const p=b.dataset.fcp;S.F.open[p]=!S.F.open[p];render(`[data-fcp="${p}"]`);return}
+ if(b=t.closest('[data-fcl]')){const p=b.dataset.fcl,cl=DATA[arr(p)[0]],all=cl.k.every((_,j)=>S.F.open[p+'/'+j]);cl.k.forEach((_,j)=>S.F.open[p+'/'+j]=!all);render(`[data-fcl="${p}"]`);return}
+});
+document.addEventListener('input',e=>{if(e.target.matches('[data-eq]')){S.E.q=e.target.value;Eresults()}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-ahide]')){S.A.hide=e.target.checked;render('[data-ahide]')}});
+document.addEventListener('keydown',e=>{const t=e.target;
+ if(e.key==='/'&&S.opt==='E'&&!t.closest('input')){e.preventDefault();q('[data-eq]').focus();return}
+ if(e.key==='Enter'&&t.matches('tr[data-case]')){t.click();return}
+ if(S.opt==='D'&&e.key==='Backspace'&&!t.closest('input')&&S.D.enter){e.preventDefault();q('[data-dup]').click()}
+});
+if(location.hash==='#dark'){document.documentElement.dataset.scheme='dark';qa('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th==='dark'))}
+render();
+})();
+</script>
+</body>
+</html>
