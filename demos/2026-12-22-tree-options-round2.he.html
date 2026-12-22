@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIAS — ניווט לתיק: חמש חלופות, סבב 2 (דמו)</title>
+<style>
+:root{--bg:#F1F2EF;--surface:#fff;--surface-2:#F0F1EE;--line:#D9DDD6;--ink:#1B1F1C;--ink-2:#5B625C;--ink-3:#8A918B;--accent:#0F4C3A;--on-accent:#fff;--soft:#DCEAE3}
+html[data-scheme=dark]{--bg:#0E1210;--surface:#171C19;--surface-2:#1E2421;--line:#2E3631;--ink:#E8ECE9;--ink-2:#A9B2AC;--ink-3:#7A847E;--accent:#7FC8A9;--on-accent:#0B1F17;--soft:#1D3A2E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;text-align:right}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.sp{flex:1}
+.no{font-variant-numeric:tabular-nums;color:var(--ink-3);font-size:.86em;font-weight:400;margin-inline-start:8px}
+.tag{font-size:11px;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--ink-2);margin-inline-start:8px;vertical-align:middle}
+.tw{display:inline-grid;place-items:center;width:14px;height:14px;flex:none;color:var(--ink-3)}
+.tw svg{width:10px;height:10px;fill:currentColor;transition:transform .12s}
+[aria-expanded=true]>.tw svg{transform:rotate(-90deg)}
+
+header.page{max-width:1320px;margin:0 auto;padding:22px 24px 8px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+header.page h1{font-size:22px;margin:0}
+header.page p{margin:2px 0 0;color:var(--ink-2);max-width:780px}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--line)}
+.seg button{border:0;background:none;min-height:30px;padding:0 12px;border-radius:7px;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--surface);font-weight:650}
+.opts{max-width:1320px;margin:0 auto;padding:6px 24px 0;display:flex;gap:0;border-bottom:1px solid var(--line)}
+.opt{border:0;background:none;padding:10px 16px;border-bottom:3px solid transparent;color:var(--ink-2);font-size:14px;margin-bottom:-1px}
+.opt b{color:var(--ink-3);font-weight:600;margin-inline-end:6px}
+.opt[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+.why{max-width:1320px;margin:0 auto;padding:12px 24px 4px;color:var(--ink-2)}
+.why b{color:var(--ink)}
+.stage{max-width:1320px;margin:0 auto;padding:10px 24px 24px}
+.stage.narrow{max-width:420px}
+.win{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.06);height:680px;display:flex;flex-direction:column}
+.narrow .win{border:10px solid #1B1F1C;border-radius:32px;height:780px}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* the case: the same in every option */
+.case{flex:1;min-height:0;display:flex;flex-direction:column;min-width:0}
+.chd{padding:16px 22px 10px}
+.crumbs{font-size:12.5px;color:var(--ink-2)}
+.crumbs i{font-style:normal;color:var(--ink-3);padding:0 5px}
+.chd h2{margin:3px 0 0;font-size:21px;line-height:1.25}
+.tabs{display:flex;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:none;padding:10px 12px;color:var(--ink-2);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.tabs [aria-selected=true]{color:var(--ink);font-weight:650;border-bottom-color:var(--accent)}
+.tb{flex:1;overflow:auto;padding:18px 22px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:7px 22px;margin:0 0 22px}
+.kv dt{color:var(--ink-2)}.kv dd{margin:0;font-weight:550}
+.tb h3{font-size:12.5px;color:var(--ink-2);font-weight:650;margin:0 0 6px}
+.rows{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid var(--line)}
+.rows li{display:flex;gap:12px;align-items:center;min-height:40px;border-bottom:1px solid var(--line)}
+.rows .dt{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:13px;margin-inline-start:auto}
+.ph{color:var(--ink-3)}
+.empty{flex:1;display:grid;place-items:center;color:var(--ink-3);padding:30px;text-align:center}
+
+/* 1 — tree with lines */
+.la{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr}
+.tnav{border-inline-end:1px solid var(--line);overflow:auto;padding:12px 10px 16px 14px;background:var(--surface-2)}
+.thd{display:flex;align-items:center;padding:0 4px 10px}
+.thd b{font-size:15px}
+.lnk{border:0;background:none;color:var(--accent);font-size:12.5px;padding:2px 4px;border-radius:5px}
+.lnk:hover{text-decoration:underline}
+.lt,.lt ul{list-style:none;margin:0;padding:0}
+.lt ul{margin-inline-start:7px;padding-inline-start:14px;border-inline-start:1px solid var(--line)}
+.lt ul>li{position:relative}
+.lt ul>li::before{content:"";position:absolute;inset-inline-start:-14px;top:15px;width:10px;border-top:1px solid var(--line)}
+.lf,.lc{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;min-height:30px;padding:0 6px;border-radius:6px;text-align:start}
+.lf:hover,.lc:hover{background:var(--line)}
+.d0>.lf{font-weight:750;font-size:15px;margin-top:6px}
+.d1>.lf{font-weight:600}
+.d2>.lf{font-size:13px;color:var(--ink-2)}
+.lc{padding-inline-start:10px}
+.lc.on{background:var(--accent);color:var(--on-accent);font-weight:650}
+.lc.on .no{color:var(--on-accent);opacity:.8}
+.back{align-self:flex-start;border:0;background:none;color:var(--accent);padding:12px 22px 0;font-weight:600}
+
+/* 2 — path picker */
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);position:relative}
+.slot{border:0;border-inline-end:1px solid var(--line);background:none;text-align:start;padding:10px 16px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.slot:last-child{border-inline-end:0}
+.slot:hover:not(:disabled){background:var(--surface-2)}
+.slot:disabled{cursor:default}
+.slot small{font-size:11.5px;color:var(--ink-3);font-weight:600}
+.slot span{display:flex;align-items:center;gap:6px;font-weight:650;white-space:nowrap;overflow:hidden}
+.slot span em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.slot.todo span{color:var(--ink-3);font-weight:500}
+.slot[aria-expanded=true]{background:var(--soft)}
+.chev{width:10px;height:10px;fill:var(--ink-3);flex:none;transform:rotate(-90deg)}
+.pop{position:absolute;top:100%;z-index:5;width:25%;min-width:240px;background:var(--surface);border:1px solid var(--line);border-radius:0 0 10px 10px;box-shadow:0 12px 28px rgba(0,0,0,.14);padding:6px}
+.pop button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;min-height:36px;padding:0 10px;border-radius:6px;text-align:start}
+.pop button:hover,.pop button:focus-visible{background:var(--surface-2)}
+.pop button[aria-current=true]{font-weight:700}
+.pop .c{margin-inline-start:auto;color:var(--ink-3);font-size:12px}
+
+/* 3 — list, then case */
+.lhd{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.lhd b{font-size:17px}
+.flt{flex:1;max-width:340px;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-height:34px;padding:0 10px}
+.cl{flex:1;overflow:auto;padding:4px 22px 20px}
+.cl h3{position:sticky;top:0;background:var(--surface);margin:0;padding:16px 0 6px;font-size:15px;border-bottom:2px solid var(--ink);display:flex;gap:8px;align-items:baseline}
+.cl h3 small{font-size:12px;color:var(--ink-3);font-weight:400}
+.cr{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;padding:9px 4px}
+.cr:hover{background:var(--surface-2)}
+.cr .a{font-weight:600}
+.cr .b{grid-column:1;font-size:13px;color:var(--ink-2)}
+.cr .dt{grid-row:1/3;grid-column:2;align-self:center;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.cr.on{background:var(--soft)}
+
+/* 4 — quick switcher */
+.sw{display:flex;align-items:center;gap:10px;margin:12px 16px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:8px 12px;text-align:start}
+.sw:hover{border-color:var(--ink-3)}
+.sw .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.sw .t b{color:var(--ink)}
+.sw .t i{font-style:normal;color:var(--ink-3);padding:0 5px}
+kbd{font:11.5px/1 inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:3px 6px;color:var(--ink-2);background:var(--surface)}
+.scrim{position:absolute;inset:0;background:rgba(10,15,12,.28);z-index:10;display:flex;justify-content:center;align-items:flex-start;padding-top:56px}
+.pal{width:min(620px,92%);max-height:80%;display:flex;flex-direction:column;background:var(--surface);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden}
+.pal input{border:0;border-bottom:1px solid var(--line);outline:0;background:none;font-size:16px;padding:14px 16px}
+.pres{overflow:auto;padding:6px}
+.pres h4{margin:8px 10px 2px;font-size:12px;color:var(--ink-3);font-weight:650}
+.pi{display:grid;grid-template-columns:1fr auto;width:100%;border:0;background:none;text-align:start;padding:7px 10px;border-radius:7px}
+.pi .b{font-size:12.5px;color:var(--ink-2)}
+.pi .dt{grid-row:1/3;grid-column:2;align-self:center;font-size:12px;color:var(--ink-3)}
+.pi[aria-selected=true]{background:var(--accent);color:var(--on-accent)}
+.pi[aria-selected=true] .b,.pi[aria-selected=true] .dt,.pi[aria-selected=true] .no{color:var(--on-accent);opacity:.85}
+mark{background:none;color:inherit;font-weight:800;text-decoration:underline}
+.pfoot{border-top:1px solid var(--line);padding:7px 14px;font-size:12px;color:var(--ink-3);display:flex;gap:14px}
+
+/* 5 — columns that fold into a path */
+.fold{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.seg5{border:0;border-inline-end:1px solid var(--line);background:none;padding:8px 16px;text-align:start;display:flex;flex-direction:column;min-width:0;max-width:30%}
+.seg5:hover{background:var(--line)}
+.seg5 small{font-size:11px;color:var(--ink-3);font-weight:600}
+.seg5 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.seg5.last span{font-weight:750}
+.fold .hint{align-self:center;margin-inline-start:auto;padding:0 14px;font-size:12px;color:var(--ink-3)}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.col{border-inline-end:1px solid var(--line);overflow:auto;min-width:0}
+.col:last-child{border-inline-end:0}
+.colh{position:sticky;top:0;background:var(--surface);padding:10px 14px 6px;font-size:12px;font-weight:650;color:var(--ink-3);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.ci{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:start;min-height:38px;padding:0 14px}
+.ci:hover{background:var(--surface-2)}
+.ci .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:650}
+.ci[aria-selected=true] .chev,.ci[aria-selected=true] .no{fill:var(--on-accent);color:var(--on-accent)}
+.ci.was{box-shadow:inset -3px 0 0 var(--accent)}
+.colbar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.colbar .lnk{font-weight:600}
+
+/* comparison */
+.cmp{max-width:1320px;margin:6px auto 40px;padding:0 24px}
+.cmp h3{font-size:16px;margin:0 0 8px}
+.cmp table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);font-size:13px}
+.cmp th,.cmp td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.cmp thead th{background:var(--surface-2);font-size:12px;color:var(--ink-2)}
+.cmp td:first-child{font-weight:700;white-space:nowrap}
+.cmp tr.on td{background:var(--soft)}
+
+/* phone width */
+.narrow .slots{grid-template-columns:1fr 1fr}
+.narrow .slot:nth-child(2){border-inline-end:0}
+.narrow .slot:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.narrow .pop{width:auto;inset-inline:6px}
+.narrow .chd{padding:14px 16px 8px}.narrow .tb{padding:14px 16px}
+.narrow .cl,.narrow .lhd{padding-inline:14px}
+.narrow .fold{overflow-x:auto}.narrow .seg5{max-width:none;flex:none;padding:8px 12px}
+.narrow .cols{grid-template-columns:1fr}
+@media (prefers-reduced-motion:reduce){.tw svg{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="tri" viewBox="0 0 12 12"><path d="M8.5 2.5v7L3.5 6z"/></symbol>
+</svg>
+
+<header class="page">
+ <div><h1>איך מגיעים לתיק — חמש חלופות, סבב 2</h1><p>הפעם כל חלופה מראה את כל הדרך: בוחרים תיק, הוא נפתח עם המסכים שלו, ואז רואים איפה הניווט נמצא כשהתיק פתוח. בלי צבעים, תגיות ונקודות: רק השם, המספר וההיררכיה. הנתונים בדויים.</p></div>
+ <span class="sp"></span>
+ <div class="seg" role="group" aria-label="רוחב"><button type="button" data-w="wide" aria-pressed="true">מחשב</button><button type="button" data-w="narrow" aria-pressed="false">טלפון</button></div>
+ <div class="seg" role="group" aria-label="ערכת צבעים"><button type="button" data-th="light" aria-pressed="true">בהיר</button><button type="button" data-th="dark" aria-pressed="false">כהה</button></div>
+</header>
+<nav class="opts" aria-label="חלופות" data-opts></nav>
+<p class="why" data-why></p>
+<div class="stage" data-stage><div class="win" data-win><div class="body" data-body></div></div></div>
+
+<section class="cmp">
+ <h3>השוואה</h3>
+ <table><thead><tr><th>חלופה</th><th>איפה הניווט כשהתיק פתוח</th><th>כמה צעדים עד תיק</th><th>מתאימה ל…</th><th>החיסרון</th></tr></thead><tbody data-cmp></tbody></table>
+</section>
+
+<script>
+(function(){
+const q=(s,r)=>(r||document).querySelector(s),qa=(s,r)=>[...(r||document).querySelectorAll(s)];
+const C=(sj,no,last,o={})=>({sj,no,last,closed:!!o.closed});
+const DATA=[
+ {n:'יעל ישראלי',k:[{n:'דוד ישראלי',k:[{n:'בית הדין הרבני',k:[C('גירושין','98765/4','14.12')]},{n:'בית המשפט לענייני משפחה',k:[C('איזון משאבים','45612-02-24','03.07',{closed:1}),C('מזונות ילדים','45613-02-24','16.12')]}]},
+  {n:'רונית אלמונית',k:[{n:'בית המשפט לענייני משפחה',k:[C('מזונות','12345-06-25','17.12')]}]}]},
+ {n:'משה כהן',k:[{n:'אבי לוי',k:[{n:'בית משפט השלום',k:[C('תביעה כספית','23456-03-26','15.12')]},{n:'הוצאה לפועל',k:[C('ביצוע','512-34567-01-26','10.12')]}]}]},
+ {n:'אורי בן דוד',k:[{n:'חברת הבנייה בע״מ',k:[{n:'בית משפט השלום',k:[C('ליקויי בנייה','11223-04-26','12.12')]},{n:'בית המשפט המחוזי',k:[C('ערעור','33445-08-26','18.12')]}]}]},
+ {n:'דנה מזרחי',k:[{n:'הראל ביטוח',k:[{n:'בית משפט השלום',k:[C('נזיקין','45678-11-25','08.12')]}]},{n:'עמית שטרן',k:[{n:'הוצאה לפועל',k:[C('מזונות','512-77889-05-24','11.11',{closed:1})]}]}]},
+ {n:'רחל פלונית',k:[{n:'יוסי פלוני',k:[{n:'בית המשפט לענייני משפחה',k:[C('משמורת','34567-09-25','15.12')]}]}]}
+];
+const CASES=[];DATA.forEach((cl,a)=>cl.k.forEach((cp,b)=>cp.k.forEach((ct,c)=>ct.k.forEach((cs,d)=>CASES.push(Object.assign({cl:cl.n,cp:cp.n,ct:ct.n,p:`/${a}/${b}/${c}/${d}`},cs))))));
+const LV=['לקוח','נגד','ערכאה','תיק'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=p=>p?p.split('/').slice(1).map(Number):[],str=a=>a.map(i=>'/'+i).join('');
+const node=a=>{let n={k:DATA};a.forEach(i=>n=n.k[i]);return n};
+const lab=(n,d)=>n.k?(d===1?'נגד ':'')+n.n:n.sj;
+const under=p=>CASES.filter(c=>c.p===p||c.p.startsWith(p+'/'));
+const caseAt=p=>CASES.find(c=>c.p===p);
+const TRI='<span class="tw"><svg aria-hidden="true"><use href="#tri"/></svg></span>';
+const CHEV='<svg class="chev" aria-hidden="true"><use href="#tri"/></svg>';
+const crumbs=c=>`${esc(c.cl)}<i>›</i>נגד ${esc(c.cp)}<i>›</i>${esc(c.ct)}`;
+
+let S={opt:'A',w:'wide',tab:'ov',cur:'/0/1/0/0',A:{open:{},nav:false},B:{a:null,pop:null},C:{screen:'list',q:''},D:{open:false,q:'',i:0,rec:[]},E:{cols:false,sel:[],from:0}};
+try{const v=JSON.parse(sessionStorage.getItem('lias.r2')||'null');if(v&&v.E)S=v}catch(e){}
+const save=()=>{try{sessionStorage.setItem('lias.r2',JSON.stringify(S))}catch(e){}};
+const narrow=()=>S.w==='narrow';
+function openCase(p){S.cur=p;S.D.rec=[p].concat(S.D.rec.filter(x=>x!==p)).slice(0,4)}
+
+/* ---------- the case screen (identical in all five) ---------- */
+const TABS=[['ov','סקירה'],['docs','מסמכים'],['hear','דיונים'],['dl','מועדים'],['task','משימות'],['notes','הערות']];
+function back(d,k){let [dd,mm]=d.split('.').map(Number);dd-=k;while(dd<1){dd+=30;mm=mm===1?12:mm-1}return String(dd).padStart(2,'0')+'.'+String(mm).padStart(2,'0')}
+function fwd(d,k){let [dd,mm]=d.split('.').map(Number);dd+=k;while(dd>30){dd-=30;mm=mm===12?1:mm+1}return String(dd).padStart(2,'0')+'.'+String(mm).padStart(2,'0')}
+function tabBody(c){const s=CASES.indexOf(c),L=c.last;
+ const docs=['תצהיר עדות ראשית','החלטה','פרוטוקול דיון','כתב הגנה','כתב תביעה'].map((n,i)=>[n,back(L,i*6+(s%3))]);
+ const hear=[['דיון הוכחות',fwd(L,12+s%5)],['קדם משפט',back(L,20)]];
+ const dl=[['הגשת סיכומים',fwd(L,9+s%4)],['הגשת תצהירים',fwd(L,4)]];
+ const rows=l=>`<ul class="rows">${l.map(([a,b])=>`<li><span>${a}</span><span class="dt">${b}</span></li>`).join('')}</ul>`;
+ switch(S.tab){
+  case 'docs':return rows(docs);
+  case 'hear':return rows(hear);
+  case 'dl':return rows(dl);
+  case 'task':return `<ul class="rows">${['להכין תיק מוצגים','לשלוח טיוטה ללקוח','לתאם עדים'].map(t=>`<li><label><input type="checkbox"> ${t}</label></li>`).join('')}</ul>`;
+  case 'notes':return '<p class="ph">אין הערות בתיק.</p>';
+  default:return `<dl class="kv"><dt>לקוח</dt><dd>${esc(c.cl)}</dd><dt>צד שכנגד</dt><dd>${esc(c.cp)}</dd><dt>ערכאה</dt><dd>${esc(c.ct)}</dd><dt>מספר תיק</dt><dd>${c.no}</dd><dt>מסמך אחרון</dt><dd>${c.last}</dd></dl><h3>מועד קרוב</h3>${rows(dl.slice(1))}<h3>מסמכים אחרונים</h3>${rows(docs.slice(0,3))}`}}
+function caseView(c,o={}){return `<section class="case" aria-label="תיק">${o.top||''}<header class="chd">${o.noCrumbs?'':`<div class="crumbs">${crumbs(c)}</div>`}<h2>${esc(c.sj)}<span class="no">${c.no}</span>${c.closed?'<span class="tag">סגור</span>':''}</h2></header>
+ <nav class="tabs" role="tablist" aria-label="מסכי התיק">${TABS.map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}</nav><div class="tb" role="tabpanel">${tabBody(c)}</div></section>`}
+
+/* ---------- 1. tree with lines ---------- */
+function aItems(nodes,d,path){return nodes.map((n,i)=>{const p=path+'/'+i;
+ if(!n.k)return `<li><button type="button" class="lc${p===S.cur?' on':''}" data-aopen="${p}"${p===S.cur?' aria-current="true"':''}>${esc(n.sj)}<span class="no">${n.no}</span></button></li>`;
+ const op=!!S.A.open[p];return `<li class="d${d}"><button type="button" class="lf" data-atog="${p}" aria-expanded="${op}">${TRI}<span>${esc(lab(n,d))}</span></button>${op?`<ul>${aItems(n.k,d+1,p)}</ul>`:''}</li>`}).join('')}
+function onlyCur(){S.A.open={};const a=arr(S.cur);for(let i=1;i<a.length;i++)S.A.open[str(a.slice(0,i))]=true}
+function A(){if(!Object.keys(S.A.open).length)onlyCur();
+ const tree=`<nav class="tnav" aria-label="תיקים"><div class="thd"><b>תיקים</b><span class="sp"></span><button type="button" class="lnk" data-aonly>רק התיק הפתוח</button></div><ul class="lt" role="tree">${aItems(DATA,0,'')}</ul></nav>`;
+ if(narrow())return S.A.nav?tree:caseView(caseAt(S.cur),{top:'<button type="button" class="back" data-anav>☰ כל התיקים</button>'});
+ return `<div class="la">${tree}${caseView(caseAt(S.cur))}</div>`}
+
+/* ---------- 2. path picker ---------- */
+function B(){if(!S.B.a)S.B.a=arr(S.cur);const a=S.B.a;
+ const slots=LV.map((l,k)=>{const has=a[k]!=null,can=k<=a.length;return `<button type="button" class="slot${has?'':' todo'}" data-bslot="${k}" aria-expanded="${S.B.pop===k}" ${can?'':'disabled'}><small>${l}</small><span><em>${has?esc(lab(node(a.slice(0,k+1)),k)):can?'בחר…':'—'}</em>${can?CHEV:''}</span></button>`}).join('');
+ let pop='';if(S.B.pop!=null){const k=S.B.pop,list=node(a.slice(0,k)).k,w=narrow()?'':`inset-inline-start:${k*25}%`;
+  pop=`<div class="pop" role="listbox" aria-label="${LV[k]}" style="${w}">${list.map((x,i)=>`<button type="button" role="option" data-bpick="${i}" aria-current="${a[k]===i}">${esc(lab(x,k))}${x.k?`<span class="c">${under(str(a.slice(0,k).concat(i))).length}</span>`:`<span class="no">${x.no}</span>`}</button>`).join('')}</div>`}
+ const done=a.length===4;
+ return `<div class="slots">${slots}${pop}</div>`+(done?caseView(caseAt(str(a)),{noCrumbs:true}):`<div class="empty">בחר ${LV[a.length]} כדי לפתוח תיק</div>`)}
+function bPick(i){const k=S.B.pop;let a=S.B.a.slice(0,k).concat(i);
+ while(a.length<4){const n=node(a);if(n.k.length===1)a.push(0);else break}
+ S.B.a=a;if(a.length===4){S.B.pop=null;openCase(str(a))}else S.B.pop=a.length}
+
+/* ---------- 3. list, then case ---------- */
+function C3(){if(S.C.screen==='case')return caseView(caseAt(S.cur),{top:'<button type="button" class="back" data-cback>→ כל התיקים</button>'});
+ return `<div class="lhd"><b>תיקים</b><input class="flt" type="search" data-cq placeholder="סינון לפי שם, צד או מספר" aria-label="סינון תיקים" value="${esc(S.C.q)}"></div><div class="cl" data-clist></div>`}
+function cList(){const t=S.C.q.trim(),ok=c=>!t||[c.cl,c.cp,c.ct,c.sj,c.no].some(v=>v.includes(t));
+ const h=DATA.map(cl=>{const l=CASES.filter(c=>c.cl===cl.n&&ok(c));if(!l.length)return '';
+  return `<h3>${esc(cl.n)}<small>${l.length} ${l.length===1?'תיק':'תיקים'}</small></h3>`+l.map(c=>`<button type="button" class="cr${c.p===S.cur?' on':''}" data-copen="${c.p}"><span class="a">${esc(c.sj)}<span class="no">${c.no}</span>${c.closed?'<span class="tag">סגור</span>':''}</span><span class="b">נגד ${esc(c.cp)} · ${esc(c.ct)}</span><span class="dt">${c.last}</span></button>`).join('')}).join('');
+ q('[data-clist]').innerHTML=h||'<p class="ph">אין תיקים שמתאימים לסינון.</p>'}
+
+/* ---------- 4. quick switcher ---------- */
+function D(){const c=caseAt(S.cur);
+ const top=`<button type="button" class="sw" data-dopen aria-haspopup="dialog"><span class="t">${crumbs(c)} <i>›</i> <b>${esc(c.sj)}</b></span><span>החלף תיק</span><kbd>⌘K</kbd></button>`;
+ let pal='';if(S.D.open)pal=`<div class="scrim" data-dscrim><div class="pal" role="dialog" aria-label="החלפת תיק"><input data-dq placeholder="הקלד שם לקוח, צד, נושא או מספר תיק" aria-label="חיפוש תיק" value="${esc(S.D.q)}"><div class="pres" role="listbox" data-dres></div><div class="pfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> לבחירה</span><span><kbd>Enter</kbd> פתיחה</span><span><kbd>Esc</kbd> סגירה</span></div></div></div>`;
+ return caseView(c,{top,noCrumbs:true})+pal}
+let DLIST=[];
+function dRes(){const t=S.D.q.trim(),hl=s=>{s=String(s);const i=t?s.indexOf(t):-1;return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(t)+'</mark>'+esc(s.slice(i+t.length))};
+ const ok=c=>!t||[c.cl,c.cp,c.ct,c.sj,c.no].some(v=>v.includes(t));
+ const groups=t?DATA.map(cl=>[cl.n,CASES.filter(c=>c.cl===cl.n&&ok(c))]).filter(g=>g[1].length):[['אחרונים',S.D.rec.map(caseAt).filter(Boolean)],...DATA.map(cl=>[cl.n,CASES.filter(c=>c.cl===cl.n)])];
+ DLIST=[];if(S.D.i<0)S.D.i=0;
+ let h=groups.map(([g,l])=>`<h4>${esc(g)}</h4>`+l.map(c=>{const n=DLIST.push(c.p)-1;return `<button type="button" class="pi" role="option" data-dpick="${c.p}" aria-selected="${n===S.D.i}"><span>${hl(c.sj)}<span class="no">${hl(c.no)}</span></span><span class="b">${g==='אחרונים'?hl(c.cl)+' · ':''}נגד ${hl(c.cp)} · ${hl(c.ct)}</span><span class="dt">${c.last}</span></button>`}).join('')).join('');
+ if(S.D.i>=DLIST.length)S.D.i=Math.max(0,DLIST.length-1);
+ q('[data-dres]').innerHTML=h||'<p class="ph" style="padding:10px">לא נמצא תיק.</p>';
+ const on=q('.pi[aria-selected=true]');on&&on.scrollIntoView({block:'nearest'})}
+
+/* ---------- 5. columns that fold into a path ---------- */
+function E(){const c=caseAt(S.cur),a=arr(S.cur);
+ if(!S.E.cols){const segs=LV.map((l,k)=>`<button type="button" class="seg5${k===3?' last':''}" data-eseg="${k}" title="פתח את עמודת ה${l}"><small>${l}</small><span>${esc(lab(node(a.slice(0,k+1)),k))}</span></button>`).join('');
+  return `<div class="fold">${segs}<span class="hint">לחיצה על אחד החלקים פותחת את העמודות</span></div>`+caseView(c,{noCrumbs:true})}
+ const sel=S.E.sel,cols=[];
+ for(let j=0;j<4;j++){if(j>sel.length)break;cols.push(j)}
+ const show=narrow()?[cols[cols.length-1]]:[0,1,2,3];
+ const h=show.map(j=>{const list=j<=sel.length?node(sel.slice(0,j)).k:null;
+  return `<div class="col" role="listbox" aria-label="${LV[j]}"><div class="colh">${narrow()&&j>0?`<button type="button" class="lnk" data-eup>→</button>`:''}${LV[j]}</div>`+(list?list.map((x,i)=>{const p=str(sel.slice(0,j).concat(i));return `<button type="button" role="option" class="ci${(S.cur===p||S.cur.startsWith(p+'/'))&&sel[j]!==i?' was':''}" data-epick="${j}:${i}" aria-selected="${sel[j]===i}"><span class="t">${esc(lab(x,j))}${x.k?'':`<span class="no">${x.no}</span>`}</span>${x.k?CHEV:''}</button>`}).join(''):'')+'</div>'}).join('');
+ return `<div class="colbar"><b>בחירת תיק</b><span class="sp"></span><button type="button" class="lnk" data-eclose>חזרה לתיק הפתוח</button></div><div class="cols"${narrow()?'':''}>${h}</div>`}
+function ePick(j,i){let sel=S.E.sel.slice(0,j).concat(i);
+ if(sel.length===4){openCase(str(sel));S.E.cols=false;return}
+ while(sel.length<3){const n=node(sel);if(n.k.length===1)sel.push(0);else break}
+ S.E.sel=sel}
+
+/* ---------- shell ---------- */
+const OPTS={
+ A:{t:'עץ עם קווים',f:A,why:'<b>עץ עם קווים מחברים.</b> עמודה קבועה בצד. כל רמה זזה פנימה, וקו דק מחבר כל פריט להורה שלו, כך שרואים בעין למי שייך כל תיק. כשנכנסים, העץ פתוח רק עד התיק הפתוח, והתיק עצמו עם כל המסכים שלו תופס את שאר המסך.',
+  c:['עמודה בצד, תמיד גלויה','1 לחיצה (כשהענף פתוח) עד 4','מעבר תכוף בין תיקים','לוקח 300 פיקסלים מרוחב התיק']},
+ B:{t:'בורר נתיב',f:B,why:'<b>בורר נתיב.</b> אין עץ. בראש התיק ארבע תיבות: לקוח, נגד, ערכאה, תיק. כל תיבה מראה מה נבחר ונפתחת לרשימה של האפשרויות באותה רמה. כשיש רק אפשרות אחת, היא נבחרת לבד. כך ההיררכיה מפורשת, ומסך התיק נשאר ברוחב מלא.',
+  c:['ארבע תיבות בראש התיק','עד 4 בחירות, פחות כשיש אפשרות אחת','מסך תיק רחב; היררכיה מפורשת','לא רואים כמה תיקים יחד']},
+ C:{t:'רשימה ואז תיק',f:C3,why:'<b>רשימה, ואז תיק.</b> שני מסכים נפרדים. ברשימה, הלקוח הוא כותרת, וכל תיק הוא שורה אחת: נושא ומספר, ומתחת „נגד מי · באיזו ערכאה". לחיצה פותחת את התיק במסך מלא, וכפתור אחד מחזיר לרשימה.',
+  c:['מסך נפרד; כפתור חזרה','1 לחיצה + גלילה','טלפון, משרד קטן','כל מעבר תיק יוצא מהתיק']},
+ D:{t:'מחליף מהיר',f:D,why:'<b>מחליף מהיר.</b> התיק תמיד פתוח. בראשו שורה אחת שמראה איפה אתה; לחיצה עליה או ⌘K פותחת חלון חיפוש. בלי הקלדה רואים את האחרונים ואת כל התיקים לפי לקוח; מקלידים שם, צד או מספר, ו‑Enter פותח.',
+  c:['שורה אחת בראש התיק','2–4 הקשות ו‑Enter','מי שזוכר שמות ומספרים','צריך לדעת מה מחפשים']},
+ E:{t:'עמודות שמתקפלות',f:E,why:'<b>עמודות שמתקפלות לנתיב.</b> ארבע עמודות, כמו בחלון קבצים: לקוח, נגד, ערכאה, תיק. ברגע שבוחרים תיק, העמודות מתקפלות לשורה דקה, והתיק מקבל את כל המסך. לחיצה על חלק בשורה פותחת שוב את העמודות מאותה רמה.',
+  c:['שורה דקה שנפתחת לעמודות','עד 4 (רמה עם אפשרות אחת נבחרת לבד)','מי שרגיל לתיקיות של המק','עוד לחיצה כדי להגיע לעמודות']}
+};
+q('[data-opts]').innerHTML=Object.keys(OPTS).map((k,i)=>`<button type="button" class="opt" data-opt="${k}" aria-pressed="false"><b>${i+1}</b>${OPTS[k].t}</button>`).join('');
+q('[data-cmp]').innerHTML=Object.keys(OPTS).map(k=>`<tr data-row="${k}"><td>${OPTS[k].t}</td>${OPTS[k].c.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+
+function render(focus){q('[data-body]').innerHTML=OPTS[S.opt].f();
+ if(q('[data-clist]'))cList();if(q('[data-dres]'))dRes();
+ qa('[data-opt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.opt===S.opt));qa('[data-row]').forEach(r=>r.classList.toggle('on',r.dataset.row===S.opt));
+ qa('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===S.w));q('[data-stage]').classList.toggle('narrow',narrow());
+ q('[data-why]').innerHTML=OPTS[S.opt].why;save();
+ if(focus){const el=q(focus);el&&el.focus()}}
+
+document.addEventListener('click',e=>{const t=e.target;let b;
+ if(b=t.closest('[data-th]')){document.documentElement.dataset.scheme=b.dataset.th;qa('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b=t.closest('[data-w]')){S.w=b.dataset.w;render();return}
+ if(b=t.closest('[data-opt]')){S.opt=b.dataset.opt;S.B.a=null;S.B.pop=null;S.D.open=false;S.E.cols=false;S.C.screen='list';render();return}
+ if(b=t.closest('[data-tab]')){S.tab=b.dataset.tab;render(`[data-tab="${S.tab}"]`);return}
+ // 1
+ if(b=t.closest('[data-atog]')){const p=b.dataset.atog;S.A.open[p]=!S.A.open[p];render(`[data-atog="${p}"]`);return}
+ if(b=t.closest('[data-aopen]')){openCase(b.dataset.aopen);S.A.nav=false;render(narrow()?'.tabs [aria-selected=true]':`[data-aopen="${S.cur}"]`);return}
+ if(b=t.closest('[data-aonly]')){onlyCur();render('[data-aonly]');return}
+ if(b=t.closest('[data-anav]')){S.A.nav=true;render('.lc.on');return}
+ // 2
+ if(b=t.closest('[data-bslot]')){const k=+b.dataset.bslot;S.B.pop=S.B.pop===k?null:k;render(S.B.pop!=null?'.pop [aria-current=true],.pop button':`[data-bslot="${k}"]`);return}
+ if(b=t.closest('[data-bpick]')){bPick(+b.dataset.bpick);render(S.B.pop!=null?'.pop button':'.tabs [aria-selected=true]');return}
+ if(S.B.pop!=null&&S.opt==='B'&&!t.closest('.pop')){S.B.pop=null;render();return}
+ // 3
+ if(b=t.closest('[data-copen]')){openCase(b.dataset.copen);S.C.screen='case';render('[data-cback]');return}
+ if(b=t.closest('[data-cback]')){S.C.screen='list';render();const r=q(`[data-copen="${S.cur}"]`);r&&(r.scrollIntoView({block:'center'}),r.focus());return}
+ // 4
+ if(b=t.closest('[data-dopen]')){S.D.open=true;S.D.q='';S.D.i=0;render('[data-dq]');return}
+ if(b=t.closest('[data-dpick]')){openCase(b.dataset.dpick);S.D.open=false;render('[data-dopen]');return}
+ if(t.matches('[data-dscrim]')){S.D.open=false;render('[data-dopen]');return}
+ // 5
+ if(b=t.closest('[data-eseg]')){const k=+b.dataset.eseg;S.E.sel=arr(S.cur).slice(0,k);S.E.cols=true;render(`.col:nth-child(${narrow()?1:k+1}) .ci.was,.col .ci`);return}
+ if(b=t.closest('[data-epick]')){const [j,i]=b.dataset.epick.split(':').map(Number);ePick(j,i);render(S.E.cols?`.col:last-child .ci`:'[data-eseg="3"]');if(S.E.cols&&!narrow()){const n=q(`[data-epick="${j}:${i}"]`);n&&n.focus()}return}
+ if(b=t.closest('[data-eup]')){S.E.sel=S.E.sel.slice(0,-1);render('.col .ci');return}
+ if(b=t.closest('[data-eclose]')){S.E.cols=false;render('[data-eseg="0"]');return}
+});
+document.addEventListener('input',e=>{
+ if(e.target.matches('[data-cq]')){S.C.q=e.target.value;cList();save()}
+ if(e.target.matches('[data-dq]')){S.D.q=e.target.value;S.D.i=0;dRes()}});
+document.addEventListener('keydown',e=>{const t=e.target;
+ if(S.opt==='D'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();S.D.open=true;S.D.q='';S.D.i=0;render('[data-dq]');return}
+ if(S.opt==='D'&&S.D.open){
+  if(e.key==='Escape'){S.D.open=false;render('[data-dopen]');return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();S.D.i+=e.key==='ArrowDown'?1:-1;S.D.i=Math.max(0,Math.min(DLIST.length-1,S.D.i));dRes();return}
+  if(e.key==='Enter'&&DLIST[S.D.i]){e.preventDefault();openCase(DLIST[S.D.i]);S.D.open=false;render('[data-dopen]');return}}
+ if(S.opt==='B'&&S.B.pop!=null&&e.key==='Escape'){const k=S.B.pop;S.B.pop=null;render(`[data-bslot="${k}"]`);return}
+ if(S.opt==='E'&&S.E.cols&&e.key==='Escape'){S.E.cols=false;render('[data-eseg="0"]');return}
+ if(t.matches&&t.matches('[role=tab]')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const i=TABS.findIndex(x=>x[0]===S.tab),n=(i+(e.key==='ArrowLeft'?1:-1)+TABS.length)%TABS.length;S.tab=TABS[n][0];render(`[data-tab="${S.tab}"]`)}
+});
+if(location.hash==='#dark'){document.documentElement.dataset.scheme='dark';qa('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th==='dark'))}
+render();
+})();
+</script>
+</body>
+</html>
